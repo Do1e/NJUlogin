@@ -13,7 +13,6 @@ from .utils import config
 
 
 destURL = 'https://p.nju.edu.cn:443/api/cas/getinfo/&renew=true'
-testURL = 'https://ipapi.do1e.cn/'
 logoutURL = 'https://p.nju.edu.cn/api/portal/v1/logout'
 kickURL = 'https://p.nju.edu.cn/api/selfservice/v1/online/kick/%d'
 userInfoURL = 'https://p.nju.edu.cn/api/portal/v1/getinfo?_=%d'
@@ -52,11 +51,8 @@ def judge_args(args: argparse.Namespace):
 def is_logined() -> bool:
     session = init_session()
     try:
-        res = session.get(testURL, timeout=2, verify=False)
-        if res:
-            return True
-        else:
-            return False
+        res = session.get(userInfoURL % int(time.time() * 1000), timeout=2, allow_redirects=False)
+        return res.status_code == 200 and json.loads(res.text)['reply_code'] == 0
     except Exception:
         return False
 
